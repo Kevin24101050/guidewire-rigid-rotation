@@ -131,3 +131,14 @@ python tools/compose_force_and_tip_video.py runs/<run_dir>
 - `assets/`：工作台 USD 场景、血管体模、导丝材料/路径与扭矩器参数资产
 - `tools/`：环境检查脚本与双视角视频合成工具（`compose_force_and_tip_video.py`）
 - `tests/`：核心物理与测量单元测试
+- `media/`：已验证的双视角演示视频与预览截图
+
+---
+
+## 8. 60° 多轮换抓双视角演示视频
+
+左视角实时展示右手拇指/食指 3 轮换抓旋转刚体扭矩器及手对扭矩器的接触力曲线（总力、拇指 `F1`、食指 `F2`）；右视角实时展示透明血管中导丝尖端的扭转运动及转角传递曲线（扭矩器 `+61.5°`、夹持处 `+60.0°`、导丝尖端 `+55.3°`）：
+
+![60度多轮换抓双视角演示预览](media/hand_force_and_tip_60deg_final.png)
+
+- **完整双视角演示视频（MP4）**：[media/hand_force_and_tip_60deg.mp4](media/hand_force_and_tip_60deg.mp4)

@@ -56,13 +56,14 @@ def build_robot(stage,cfg):
     sim=SimulationContext(SimulationCfg(device='cpu',dt=1/(cfg['exchange_hz']*cfg.get('physx_substeps',1)),gravity=tuple(cfg['gravity']),physics_prim_path='/physicsScene',create_stage_in_memory=False,render_interval=1,use_fabric=cfg.get('use_fabric',False),physics=physics))
     if sim.physics_manager.__name__!='PhysxManager':raise RuntimeError('PhysX backend required')
     fixed=sim.physics_manager.fix_articulation_root(stage.GetPrimAtPath('/marvin/Geometry/base_link'),stage)
+    art_api=PhysxSchema.PhysxArticulationAPI.Apply(fixed)
+    art_api.CreateEnabledSelfCollisionsAttr(bool(cfg.get('robot_self_collisions',True)))
     for kind in ('position','velocity'):
         count=cfg.get(f'robot_{kind}_iterations')
         if count is not None:
             if type(count) is not int or not 1<=count<=255:
                 raise ValueError('Robot iterations must be integers in [1, 255]')
-            api=PhysxSchema.PhysxArticulationAPI.Apply(fixed)
-            getattr(api,f'CreateSolver{kind.title()}IterationCountAttr')(count)
+            getattr(art_api,f'CreateSolver{kind.title()}IterationCountAttr')(count)
     robot=Articulation(ArticulationCfg(prim_path=str(fixed.GetPath()),spawn=None,init_state=ArticulationCfg.InitialStateCfg(joint_pos=initial),actuators=actuators));sim.reset()
     expected=len(sides)*7+(40 if cfg['hands'] else 0)
     if not robot.is_initialized or len(robot.joint_names)!=expected:raise RuntimeError(f'Expected {expected} DOFs, got {len(robot.joint_names)}')

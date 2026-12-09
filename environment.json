@@ -1,0 +1,17 @@
+{
+  "python": "3.12.16",
+  "packages": {
+    "isaacsim": "6.2.0.0",
+    "isaaclab": "28.0.1",
+    "isaaclab-physx": "8.0.2",
+    "newton": "1.6.1",
+    "warp-lang": "1.17.0",
+    "numpy": "2.3.1",
+    "scipy": "1.17.0",
+    "torch": "2.11.0+cu130",
+    "Pillow": "12.3.0",
+    "imageio": "2.37.2",
+    "imageio-ffmpeg": "0.6.0"
+  },
+  "platform": "Linux x86_64, NVIDIA RTX GPU"
+}

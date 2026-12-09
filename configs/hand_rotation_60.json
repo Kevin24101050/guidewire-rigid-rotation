@@ -1,0 +1,16 @@
+{
+  "extends": "hand_rotation",
+  "name": "hand_rotation_60",
+  "hand_plan_path": "configs/hand_cap_contact_plans/body.json",
+  "hand_regrasp_plan_path": "configs/hand_cap_contact_plans/body_regrasp.json",
+  "hand_rotation_degrees": 60.0,
+  "hand_stroke_degrees": 20.0,
+  "hand_max_orbit_degrees": 25.0,
+  "hand_stroke_duration_s": 2.5,
+  "jaw_wire_mu": 0.4,
+  "bearing_damping_Nm_s": 0.3,
+  "bearing_max_torque_Nm": 0.002,
+  "duration_s": 24.0,
+  "render_enabled": false,
+  "separate_display": false
+}

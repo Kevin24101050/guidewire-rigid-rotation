@@ -1,0 +1,103 @@
+{
+  "name": "coated_nitinol_literature_elastic_v2",
+  "target_product": "Terumo RF*GA35183M",
+  "calibration": "Literature-informed same-class elastic model; NOT calibrated RF*GA35183M",
+  "length_m": 1.8,
+  "outer_diameter_m": 0.00089,
+  "core": {
+    "E_Pa": 40000000000.0,
+    "nu": 0.33,
+    "density_kg_m3": 6450.0
+  },
+  "jacket": {
+    "E_Pa": 25000000.0,
+    "nu": 0.45,
+    "density_kg_m3": 1200.0
+  },
+  "core_diameter_profile": {
+    "transition_start_s_m": 1.72,
+    "tip_start_s_m": 1.77,
+    "tip_base_m": 0.0002,
+    "tip_end_m": 0.0001
+  },
+  "flexible_tip_length_m": 0.03,
+  "rest_tip_angle_deg": 45.0,
+  "kelvin_voigt_time_s": 0.002,
+  "contact": {
+    "wet_coulomb_mu": 0.05,
+    "restitution": 0.0,
+    "gap_m": 5e-05,
+    "status": "Wet friction, contact stiffness and damping are engineering assumptions, not measured tribology or vessel tissue law",
+    "normal_stiffness_N_m": 1000000.0,
+    "normal_damping_N_s_m": 1.0,
+    "tangential_stiffness_N_m": 100000.0,
+    "penetration_tolerance_m": 5e-05
+  },
+  "solver": {
+    "backend": "Newton 1.6.1 / SolverVBD",
+    "dt_s": 8.333333333333333e-05,
+    "iterations": 256,
+    "internal_length_unit_m": 0.001,
+    "internal_mass_unit_kg": 1.0,
+    "rigid_compliant_alm": false,
+    "substeps": 100,
+    "rod_formulation": "kirchhoff",
+    "constraint_AL_metric_N": 10.0
+  },
+  "assumptions": [
+    "NiTi is modeled with a small-strain linear elastic law. No phase transformation, superelastic hysteresis, plasticity or damage model is claimed.",
+    "Shaft EI is a literature prior for a Terumo 0.035 inch Standard wire, not a measurement of RF*GA35183M. Equivalent core diameter is inferred from EI and material assumptions; internal product geometry is unknown.",
+    "Distal core taper, distributed 45 degree tip curvature, core E/nu, effective jacket modulus/density, damping and wet friction require physical calibration.",
+    "Tungsten-filled PU and hydrophilic Mcoat are unresolved: the jacket surrogate uses unfilled-PU-scale density; total mass and gravity loading are provisional.",
+    "Core/jacket are assumed concentric, isotropic and perfectly bonded. GJ is derived from these assumptions and needs independent torsion testing.",
+    "The straight shaft and angled tip are stress-free; the storage coil and routed path are initial deformations, not a stress-free reference.",
+    "EA/kGA are retained as finite reference rigidities, without clipping. Runtime uses the Kirchhoff inextensible/unshearable approximation with hard augmented-Lagrangian constraints and a separate numerical metric; it does not reproduce finite axial/shear compliance. EI/GJ remain physical finite rigidities.",
+    "The proximal fixture is prescribed. Robot and torquer remain static; two-way coupling and actual torquer clamping are not implemented.",
+    "Constitutive strain screens and continuous capsule-wall clearance checks must pass before a scene run can be accepted within this elastic model."
+  ],
+  "sources": [
+    {
+      "url": "https://terumo.com.ph/product/radifocus-guide-wire-m-standard-type/",
+      "supports": "RF*GA35183M Standard, 0.89 mm nominal OD, 180 cm length, 3 cm flexible angled tip; no numeric E/EI/GJ"
+    },
+    {
+      "url": "https://tis.terumo.com/products/radifocus-guide-wire-m",
+      "supports": "Superelastic NiTi core, tungsten-containing PU jacket, full-length hydrophilic Mcoat and tapered tip; no numeric material or geometric constants"
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13482193/",
+      "supports": "Table 2 proximal EI of Terumo 0.035 inch Standard; same-class prior only, no exact model identifier"
+    },
+    {
+      "url": "https://newton-physics.github.io/newton/1.6.1/api/_generated/newton.solvers.SolverVBD.html",
+      "supports": "Compliant ALM distinguishes physical finite stiffness from solver conditioning"
+    },
+    {
+      "url": "https://newton-physics.github.io/newton/1.6.1/api/_generated/newton.ModelBuilder.html",
+      "supports": "Rod stretch/shear slots in N/m and bend/twist slots in N m/rad"
+    }
+  ],
+  "shaft_reference": {
+    "EI_Nm2": 0.00019,
+    "reported_SD_Nm2": 1.7e-06,
+    "method": "infer equivalent circular bonded core diameter from same-class measured shaft EI",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13482193/",
+    "source_location": "Table 2; Terumo 0.035 inch Standard, 1.9 +/- 0.017 N cm^2",
+    "identity_limit": "Article does not provide RF*GA35183M part number; reported SD is not product calibration uncertainty"
+  },
+  "shear_correction": 0.9,
+  "discretization": {
+    "shaft_step_m": 0.005,
+    "transition_step_m": 0.005,
+    "tip_step_m": 0.001
+  },
+  "validity": {
+    "constitutive_law": "linear_elastic_small_strain",
+    "core_strain_screen_limit": 0.005,
+    "limit_status": "Conservative modeling screen, not manufacturer elastic-limit data or failure strain",
+    "superelastic_hysteresis": false,
+    "temperature_C": 37.0,
+    "temperature_status": "Nominal intended operating temperature; no temperature-dependent calibration",
+    "maximum_assumed_axial_load_N_for_approximation": 0.01
+  }
+}

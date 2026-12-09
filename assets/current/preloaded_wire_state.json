@@ -1,0 +1,16 @@
+{
+  "basis": "Static already-tightened loading state before axial feeding; used only as the initial rod configuration",
+  "sample_time_s": 0.9,
+  "source_states_sha256": "1001086b392dedb970ba04dae70bf1b718b58d6056742912af621f1519efad31",
+  "source_trace_sha256": "446ac1cdc825a5be991cdacb02f8c44c6b3a8fc39fdc91a5acca0f9eca5a89aa",
+  "body_pose_m_xyzw": [
+    1.1861023274661872e-10,
+    2.3282931138624e-11,
+    -6.519258022308348e-08,
+    0.0,
+    0.0,
+    1.5795230863508144e-05,
+    0.9999999998752553
+  ],
+  "source_run": "20261205T073344.413463Z_realtime"
+}

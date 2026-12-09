@@ -1,0 +1,7 @@
+{
+  "extends": "hand_rotation",
+  "name": "hand_rotation_free_wire",
+  "jaw_wire_mu": 0.0,
+  "expect_grip": false,
+  "render_enabled": false
+}

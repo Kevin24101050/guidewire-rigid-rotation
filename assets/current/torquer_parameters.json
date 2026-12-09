@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "mass_kg": 0.0030440000000000003,
+  "center_of_mass_local_m": [
+    -7.68052757951633e-22,
+    0.02100593429697765,
+    3.3967666415613816e-22
+  ],
+  "inertia_about_com_kg_m2": [
+    [
+      4.384148769868594e-07,
+      4.1226872445709657e-26,
+      -9.732880435894e-28
+    ],
+    [
+      4.1226872445709657e-26,
+      3.003618999999999e-08,
+      -1.6155871338926322e-26
+    ],
+    [
+      -9.732880435894e-28,
+      -1.6155871338926322e-26,
+      4.384148769868594e-07
+    ]
+  ],
+  "parts": [
+    "body",
+    "cap",
+    "jaw0",
+    "wire_pad0",
+    "jaw1",
+    "wire_pad1",
+    "jaw2",
+    "wire_pad2",
+    "jaw3",
+    "wire_pad3"
+  ],
+  "source_config": {
+    "name": "photo_informed_explicit_thread_contact_v2_damped",
+    "calibration": "Engineering prototype; NOT a measured or manufacturer-certified thread or grip model",
+    "axis": "local +Y",
+    "pitch_m": 0.00106,
+    "pitch_basis": "Official image supplied by user: about 11.22 pixels between ridges; about 10.55 pixels/mm from the CAD cap envelope. Rounded provisional estimate, not a thread specification.",
+    "male_major_radius_m": 0.0023241,
+    "thread_height_m": 0.00045,
+    "radial_clearance_m": 4e-05,
+    "male_turns": 10,
+    "female_turns": 6,
+    "sectors_per_turn": 24,
+    "thread_start_y_m": 0.025146,
+    "cap_outer_radius_m": 0.004318,
+    "cap_length_m": 0.017526,
+    "thread_mu": 0.12,
+    "wire_mu": 0.05,
+    "cam_mu": 0.1,
+    "wire_radius_m": 0.000445,
+    "wire_collision_shape": "capsule",
+    "body_bore_radius_m": 0.00115,
+    "wire_lumped_mass_kg": 0.00358,
+    "wire_axial_resistance_N": 0.005,
+    "jaw_count": 4,
+    "jaw_open_inner_radius_m": 0.0005,
+    "jaw_outer_pad_radius_m": 0.0002,
+    "jaw_outer_pad_center_radius_m": 0.0012,
+    "jaw_axial_half_length_m": 0.00075,
+    "jaw_radial_stiffness_N_m": 840.0,
+    "jaw_radial_damping_N_s_m": 0.08,
+    "jaw_compression_stiffness_N_m": 5000.0,
+    "jaw_compression_damping_N_s_m": 0.1,
+    "jaw_compression_basis": "Uncalibrated reduced compliance between the outer cam shoe and inner wire pad. It stores physical preload instead of relying on the solver's contact regularization.",
+    "jaw_stiffness_basis": "Reduced radial compliance of slotted POM jaws; provisional, not calibrated FEA of the supplied collet",
+    "cam_half_angle_deg": 20.0,
+    "cam_open_radius_at_jaw_m": 0.0017,
+    "cap_torque_limit_Nm": 0.0002,
+    "scope": "Native Isaac/PhysX fixture, kinematic screw/cam mapping, finite Newton jaw contacts and full-length dynamic rod"
+  },
+  "source": "Frozen exact aggregate from existing torquer model, no parameter changes"
+}

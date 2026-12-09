@@ -1,0 +1,509 @@
+{
+  "profile": {
+    "name": "wuji_native_curved_taxel_array_v2",
+    "hardware_claim": "Custom virtual array; not a calibrated Wuji or Wave SE hardware replica",
+    "engine": "MuJoCo 4.0.1",
+    "resolution": [
+      60,
+      60
+    ],
+    "sample_rate_hz": 30,
+    "additional_latency_s": 0.02,
+    "patch_fraction": 0.8,
+    "mesh_sdf_octree_maxdepth": 5,
+    "channels": {
+      "normal_depth_m": "Native geometric penetration depth at each surface taxel",
+      "slip_u_m_s": "Sum of absolute tangential speeds along taxel U over penetrating opponent geoms; overlaps may sum contributions",
+      "slip_v_m_s": "Sum of absolute tangential speeds along taxel V over penetrating opponent geoms; overlaps may sum contributions",
+      "normal_force_N": "Window-averaged sum of contact normal loads on the distal welded link",
+      "force_local_N": "Window-averaged resultant contact force in the pad frame",
+      "moment_local_Nm": "Window-averaged contact moment about the pad center"
+    },
+    "pressure_available": false,
+    "optical_image_available": false,
+    "noise_enabled": false,
+    "controller_enabled": false,
+    "dynamic_validation": "Evidence tracked separately in validation_report.json; no full-hand manipulation acceptance"
+  },
+  "pads": [
+    {
+      "name": "right_finger1",
+      "body_name": "full_right_right_finger1_tip_link",
+      "geom_name": "native_tactile_right_finger1_surface",
+      "mesh_name": "native_tactile_right_finger1_mesh",
+      "sensor_name": "native_tactile_right_finger1",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand/right_finger1_tip_link",
+      "center_body_m": [
+        0.0005069875913623005,
+        -0.00022227555054469953,
+        -0.006827810621961209
+      ],
+      "basis_body_columns": [
+        [
+          -0.40262881361883096,
+          -0.37506113762005505,
+          -0.8349965158556308
+        ],
+        [
+          -0.9153583683812336,
+          0.1679778290884571,
+          0.3659269139721412
+        ],
+        [
+          0.0030159373896669894,
+          0.9116537676014284,
+          -0.41094806501525516
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.005496236238137323,
+        0.006875992850513108
+      ],
+      "pitch_m": [
+        0.00018320787460457744,
+        0.00022919976168377025
+      ],
+      "surface_fit_error_m": 2.6020852139652106e-18,
+      "sensor_id": 0,
+      "body_id": 17,
+      "weld_id": 16
+    },
+    {
+      "name": "right_finger2",
+      "body_name": "full_right_right_finger2_tip_link",
+      "geom_name": "native_tactile_right_finger2_surface",
+      "mesh_name": "native_tactile_right_finger2_mesh",
+      "sensor_name": "native_tactile_right_finger2",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand/right_finger2_tip_link",
+      "center_body_m": [
+        -0.0006345286752618485,
+        -0.000436137604980487,
+        -0.007282184258754425
+      ],
+      "basis_body_columns": [
+        [
+          0.7137263954977053,
+          -0.09352374776335247,
+          0.6941526784318778
+        ],
+        [
+          0.6900629867024517,
+          -0.07594589984255662,
+          -0.7197536347114868
+        ],
+        [
+          0.12003210717614302,
+          0.9927162378552097,
+          0.010332683361728046
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.0044311975861955144,
+        0.005530265774419269
+      ],
+      "pitch_m": [
+        0.00014770658620651714,
+        0.00018434219248064228
+      ],
+      "surface_fit_error_m": 1.734723475976807e-18,
+      "sensor_id": 1,
+      "body_id": 22,
+      "weld_id": 21
+    },
+    {
+      "name": "right_finger3",
+      "body_name": "full_right_right_finger3_tip_link",
+      "geom_name": "native_tactile_right_finger3_surface",
+      "mesh_name": "native_tactile_right_finger3_mesh",
+      "sensor_name": "native_tactile_right_finger3",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand/right_finger3_tip_link",
+      "center_body_m": [
+        -0.0008763309565113569,
+        0.0014610787645594236,
+        -0.007823487722105291
+      ],
+      "basis_body_columns": [
+        [
+          -0.4939896058405543,
+          0.8351767704614799,
+          0.2417726853948278
+        ],
+        [
+          0.7402533556627512,
+          0.5498473264651603,
+          -0.3869016503055417
+        ],
+        [
+          -0.4560693354650475,
+          -0.01215235206237858,
+          -0.8898612709786969
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.005995590749980321,
+        0.005038440503346893
+      ],
+      "pitch_m": [
+        0.00019985302499934404,
+        0.00016794801677822975
+      ],
+      "surface_fit_error_m": 3.469446951953614e-18,
+      "sensor_id": 2,
+      "body_id": 27,
+      "weld_id": 26
+    },
+    {
+      "name": "right_finger4",
+      "body_name": "full_right_right_finger4_tip_link",
+      "geom_name": "native_tactile_right_finger4_surface",
+      "mesh_name": "native_tactile_right_finger4_mesh",
+      "sensor_name": "native_tactile_right_finger4",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand/right_finger4_tip_link",
+      "center_body_m": [
+        -0.0015272917891168138,
+        -0.001108532482643899,
+        -0.007538103131871716
+      ],
+      "basis_body_columns": [
+        [
+          -0.8891462084585674,
+          -0.30742245531937745,
+          0.3389844449958721
+        ],
+        [
+          -0.23241908654553628,
+          0.9414656735654878,
+          0.24417975695626548
+        ],
+        [
+          -0.3942085592590458,
+          0.13832505002091178,
+          -0.9085514802935604
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.005355469733421332,
+        0.004917007523065564
+      ],
+      "pitch_m": [
+        0.00017851565778071108,
+        0.00016390025076885213
+      ],
+      "surface_fit_error_m": 3.469446951953614e-18,
+      "sensor_id": 3,
+      "body_id": 32,
+      "weld_id": 31
+    },
+    {
+      "name": "right_finger5",
+      "body_name": "full_right_right_finger5_tip_link",
+      "geom_name": "native_tactile_right_finger5_surface",
+      "mesh_name": "native_tactile_right_finger5_mesh",
+      "sensor_name": "native_tactile_right_finger5",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand/right_finger5_tip_link",
+      "center_body_m": [
+        -0.0007678410265258313,
+        -0.0018253014120897793,
+        -0.008400246820980254
+      ],
+      "basis_body_columns": [
+        [
+          -0.5999055743016981,
+          -0.7347596720224022,
+          0.3166094223033825
+        ],
+        [
+          -0.5125950318225545,
+          0.6568162953786988,
+          0.5530268415509649
+        ],
+        [
+          -0.6142960485568696,
+          0.16947146808396293,
+          -0.7706619143521252
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.005253527782054313,
+        0.004600468929845022
+      ],
+      "pitch_m": [
+        0.00017511759273514376,
+        0.0001533489643281674
+      ],
+      "surface_fit_error_m": 3.469446951953614e-18,
+      "sensor_id": 4,
+      "body_id": 37,
+      "weld_id": 36
+    },
+    {
+      "name": "left_finger1",
+      "body_name": "full_left_left_finger1_tip_link",
+      "geom_name": "native_tactile_left_finger1_surface",
+      "mesh_name": "native_tactile_left_finger1_mesh",
+      "sensor_name": "native_tactile_left_finger1",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand_left/left_finger1_tip_link",
+      "center_body_m": [
+        0.00034981841075395744,
+        0.00034652092970268995,
+        -0.006860075872480262
+      ],
+      "basis_body_columns": [
+        [
+          0.2007369517525567,
+          -0.37176879371091154,
+          -0.9063623117847661
+        ],
+        [
+          -0.9781985346052194,
+          -0.02580449474673528,
+          -0.20606250252548886
+        ],
+        [
+          0.05321938647986382,
+          0.9279666438367272,
+          -0.36884360483693834
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.005614768347996946,
+        0.006803442358466479
+      ],
+      "pitch_m": [
+        0.00018715894493323156,
+        0.00022678141194888265
+      ],
+      "surface_fit_error_m": 2.6020852139652106e-18,
+      "sensor_id": 5,
+      "body_id": 43,
+      "weld_id": 42
+    },
+    {
+      "name": "left_finger2",
+      "body_name": "full_left_left_finger2_tip_link",
+      "geom_name": "native_tactile_left_finger2_surface",
+      "mesh_name": "native_tactile_left_finger2_mesh",
+      "sensor_name": "native_tactile_left_finger2",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand_left/left_finger2_tip_link",
+      "center_body_m": [
+        -0.00024155867519317812,
+        0.00012883824686686074,
+        -0.007111253019168392
+      ],
+      "basis_body_columns": [
+        [
+          0.09138262534050404,
+          -0.6430771149279143,
+          0.7603295601526137
+        ],
+        [
+          0.023127520917955627,
+          0.7646888705955944,
+          0.6439845098784782
+        ],
+        [
+          -0.9955472533044658,
+          -0.04126445738434352,
+          0.08475205599104427
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.00596493615897966,
+        0.0046441922697496784
+      ],
+      "pitch_m": [
+        0.00019883120529932198,
+        0.00015480640899165595
+      ],
+      "surface_fit_error_m": 2.6020852139652106e-18,
+      "sensor_id": 6,
+      "body_id": 48,
+      "weld_id": 47
+    },
+    {
+      "name": "left_finger3",
+      "body_name": "full_left_left_finger3_tip_link",
+      "geom_name": "native_tactile_left_finger3_surface",
+      "mesh_name": "native_tactile_left_finger3_mesh",
+      "sensor_name": "native_tactile_left_finger3",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand_left/left_finger3_tip_link",
+      "center_body_m": [
+        -0.0009059831393016539,
+        -0.001536754209324745,
+        -0.00753652101023781
+      ],
+      "basis_body_columns": [
+        [
+          -0.7298081232338822,
+          -0.6528600107967938,
+          0.20286426389152198
+        ],
+        [
+          -0.595634201690866,
+          0.7528569555702376,
+          0.2800469643213407
+        ],
+        [
+          -0.3355592362578083,
+          0.08354765557407177,
+          -0.9383068731551276
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.005603458598475026,
+        0.0051460913591686265
+      ],
+      "pitch_m": [
+        0.00018678195328250086,
+        0.00017153637863895422
+      ],
+      "surface_fit_error_m": 3.469446951953614e-18,
+      "sensor_id": 7,
+      "body_id": 53,
+      "weld_id": 52
+    },
+    {
+      "name": "left_finger4",
+      "body_name": "full_left_left_finger4_tip_link",
+      "geom_name": "native_tactile_left_finger4_surface",
+      "mesh_name": "native_tactile_left_finger4_mesh",
+      "sensor_name": "native_tactile_left_finger4",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand_left/left_finger4_tip_link",
+      "center_body_m": [
+        -0.0013648131132400594,
+        0.001469975785262877,
+        -0.007126358281027926
+      ],
+      "basis_body_columns": [
+        [
+          -0.2725790180139627,
+          -0.9231327343911668,
+          0.2711579496050805
+        ],
+        [
+          -0.9320149428415063,
+          0.1833788980988058,
+          -0.31260250487194063
+        ],
+        [
+          0.23884895909065143,
+          -0.3379321447088977,
+          -0.9103587426469617
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.0051290211360372285,
+        0.00513567129196549
+      ],
+      "pitch_m": [
+        0.00017096737120124095,
+        0.00017118904306551633
+      ],
+      "surface_fit_error_m": 3.469446951953614e-18,
+      "sensor_id": 8,
+      "body_id": 58,
+      "weld_id": 57
+    },
+    {
+      "name": "left_finger5",
+      "body_name": "full_left_left_finger5_tip_link",
+      "geom_name": "native_tactile_left_finger5_surface",
+      "mesh_name": "native_tactile_left_finger5_mesh",
+      "sensor_name": "native_tactile_left_finger5",
+      "shape": [
+        60,
+        60
+      ],
+      "source_prim_path": "/marvin/wujihand_left/left_finger5_tip_link",
+      "center_body_m": [
+        -0.0003767594352121897,
+        0.0015623025338162065,
+        -0.008314893697160866
+      ],
+      "basis_body_columns": [
+        [
+          -0.3990864600233645,
+          0.8783709530072666,
+          0.26304841063790096
+        ],
+        [
+          0.6515505729815025,
+          0.4735203216470697,
+          -0.5926722161825467
+        ],
+        [
+          -0.6451448273632017,
+          -0.06513811403749688,
+          -0.7612786466374469
+        ]
+      ],
+      "uv_half_widths_m": [
+        0.00592490497386028,
+        0.00471147793092847
+      ],
+      "pitch_m": [
+        0.00019749683246200931,
+        0.00015704926436428234
+      ],
+      "surface_fit_error_m": 3.469446951953614e-18,
+      "sensor_id": 9,
+      "body_id": 63,
+      "weld_id": 62
+    }
+  ],
+  "installation": {
+    "native_sensor_count": 10,
+    "taxels": 36000,
+    "native_channel_scalars": 108000,
+    "mesh_sdf_count": 148,
+    "max_compiled_surface_error_m": 1.0395096240677546e-09,
+    "physics_steps": 0,
+    "sensor_readout_performed": false,
+    "dynamic_validation": "Not performed",
+    "sensor_history_samples_per_sensor": 2,
+    "native_interval_cache_enabled": true
+  },
+  "surface_file": "tactile_surfaces.npz",
+  "force_scope": "Distal welded link including contacts outside the active patch",
+  "flex_contact_policy": "Array invalid/NaN for affected pads; native tactile does not support flex counterparts",
+  "native_sample_timing": "Engine samples at 30 Hz; array may precede window-end by up to one native interval plus physics dt",
+  "force_sample_timing": "Mean over preceding acquisition window; not instantaneous pressure at native array sample time",
+  "mesh_sdf_accuracy": "Octree depth 5; spatial accuracy unvalidated; grid spacing is not effective sensor accuracy",
+  "controller_consumes_array": false
+}

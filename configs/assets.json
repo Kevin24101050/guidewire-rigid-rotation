@@ -1,0 +1,8 @@
+{
+  "scene": "assets/scene/workbench.usdc",
+  "material": "assets/current/material_config.json",
+  "tactile_bindings": "assets/current/tactile_arrays.json",
+  "tactile_surfaces": "assets/current/tactile_surfaces.npz",
+  "torquer_parameters": "assets/current/torquer_parameters.json",
+  "wire_route": "assets/current/long_bench_route.npz"
+}

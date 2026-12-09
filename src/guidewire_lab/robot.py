@@ -57,7 +57,7 @@ def build_robot(stage,cfg):
     if sim.physics_manager.__name__!='PhysxManager':raise RuntimeError('PhysX backend required')
     fixed=sim.physics_manager.fix_articulation_root(stage.GetPrimAtPath('/marvin/Geometry/base_link'),stage)
     art_api=PhysxSchema.PhysxArticulationAPI.Apply(fixed)
-    art_api.CreateEnabledSelfCollisionsAttr(bool(cfg.get('robot_self_collisions',True)))
+    art_api.CreateEnabledSelfCollisionsAttr(bool(cfg.get('robot_self_collisions',False)))
     for kind in ('position','velocity'):
         count=cfg.get(f'robot_{kind}_iterations')
         if count is not None:

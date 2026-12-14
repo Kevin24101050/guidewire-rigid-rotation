@@ -4,6 +4,8 @@
   "assets/current/tactile_arrays.json": "f20ccc6c043f7fa3d9cc7a152ab7c8c66e813d2d66d8577efce3f6e961b360cc",
   "assets/current/tactile_surfaces.npz": "4a718c1abdc4ecc93e11049ed8086292fee87b418509c3c584194d37a4c2044d",
   "assets/current/torquer_parameters.json": "88ff38a97a7c539eed8be38e79dfe0103289580d05d956dc0505f164a21df579",
-  "assets/scene/workbench.usdc": "391c16d73f9785c408d3d197da1cce8752692bf3bce1a4c66064f335e532d84f",
-  "assets/scene/textures/de652bb54b803f3e.png": "de652bb54b803f3e55193219522700d7b8df84decaf270cf0a03096dedf32786"
+  "assets/scene/workbench.usdc": "581e1c0af51d40e0ee2e28bd17ff6f9d9605531c440ae692e22ae333eadd857b",
+  "assets/scene/textures/de652bb54b803f3e.png": "de652bb54b803f3e55193219522700d7b8df84decaf270cf0a03096dedf32786",
+  "assets/scene/BloodVessel.usd": "0c092cc47eab2ce617985def3a7b06f12c02a5428f004c2c0884f7da46e5f54b",
+  "assets/current/vessel_centerlines.csv": "7fb25d4d19bfa667f8a672d8e94fe2081cb07a4e0d5a6b63c9aac364239dddbc"
 }

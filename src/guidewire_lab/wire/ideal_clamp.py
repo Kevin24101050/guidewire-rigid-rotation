@@ -125,7 +125,7 @@ class IdealClampWire:
         self.gravity_n=frame.inv().apply(cfg.get('gravity',[0,0,0]));self.contacts_enabled=setup is not None;self.contact_exchange=None
         r_cfg=dict(exchange_hz=cfg['wire_hz'],gravity=cfg.get('gravity',[0,0,0]),newton_origin_m=origin.tolist(),newton_frame_quat_xyzw=frame.as_quat().tolist(),contact_stiffness_N_m=cfg.get('contact_stiffness_N_m',400.),
             solver_iterations=cfg['solver_iterations'],pin_wire_root=False,use_material_rest_shape=True,
-            balanced_wire_initialization=True,rigid_contact_hard=cfg.get('rigid_contact_hard',False),ideal_clamp_preconditioner=cfg.get('ideal_clamp_preconditioner',True),wire_solver_mode=cfg.get('wire_solver_mode','legacy'))
+            balanced_wire_initialization=True,rigid_contact_hard=cfg.get('rigid_contact_hard',False),ideal_clamp_preconditioner=cfg.get('ideal_clamp_preconditioner',not bool(cfg.get('torquer_physical_jaws'))),wire_solver_mode=cfg.get('wire_solver_mode','legacy'))
         r_cfg['wire_backend']=cfg.get('wire_backend','native')
         r_cfg['chain_linear_backend']=cfg.get('chain_linear_backend','tiled')
         for key in ('chain_adaptive_force_tolerance_N','chain_adaptive_torque_tolerance_Nm','chain_max_step_translation_mm','chain_max_step_angle_rad','wire_friction_epsilon_m_s','jaw_static_friction'):

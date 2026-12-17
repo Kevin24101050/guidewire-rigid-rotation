@@ -184,7 +184,7 @@ class WorkbenchView:
         self.tip_marker_translate.Set(Gf.Vec3d(*points[-1].tolist()))
 
     def render(self,t,capture=True):
-        if self.cap_rotation_op is not None and self.cfg.get('operation') in ('decimeter_delivery','hand_rotation'):
+        if self.cap_rotation_op is not None and self.cfg.get('operation') in ('decimeter_delivery','hand_rotation','hand_delivery','hand_bimanual_rolling'):
             seq=self.cfg.get('delivery_sequence',{})
             if self.cfg.get('torquer_physical_jaws'):
                 tighten=float(seq.get('tighten_end_s',seq.get('advance_start_s',1.)))
@@ -192,7 +192,7 @@ class WorkbenchView:
                 def smooth01(x):
                     x=float(np.clip(x,0.,1.));return x**3*(10.-15.*x+6.*x*x)
                 stop=float(seq.get('tighten_angle_rad',-2.*np.pi))
-                if self.cfg.get('operation')=='hand_rotation':angle=stop*smooth01(t/.5)
+                if self.cfg.get('operation') in ('hand_rotation','hand_delivery','hand_bimanual_rolling'):angle=stop*smooth01(t/.5)
                 elif t<tighten:angle=stop*smooth01(t/max(tighten,1.e-9))
                 elif t<release:angle=stop
                 else:angle=stop*(1.-smooth01((t-release)/max(unscrew-release,1.e-9)))

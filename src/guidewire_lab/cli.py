@@ -23,7 +23,7 @@ def load_config(name, seen=()):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--scenario', default='realtime', choices=['delivery', 'hand_rotation', 'hand_rotation_60', 'hand_rotation_free_wire'])
+    parser.add_argument('--scenario', default='realtime', choices=['delivery', 'hand_rotation', 'hand_rotation_60', 'hand_rolling_60', 'lag_and_whip','hand_rolling_lag_whip','photo2_vessel_test', 'hand_rotation_free_wire', 'hand_delivery_rail', 'hand_delivery_free', 'hand_bimanual_rolling_60', 'hand_bimanual_rolling_60_clean'])
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--no-render', action='store_true')
     args = parser.parse_args(argv)

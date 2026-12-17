@@ -1,0 +1,17 @@
+{
+  "extends": "hand_delivery_rail",
+  "name": "hand_delivery_free",
+  "free_torquer": true,
+  "bimanual_delivery": false,
+  "start_closed": true,
+  "hand_push_start_s": 1.0,
+  "hand_push_end_s": 8.0,
+  "duration_s": 10.0,
+  "hand_tool_mu": 0.9,
+  "tactile": true,
+  "tactile_hz": 100,
+  "contact_1b": true,
+  "physx_substeps": 4,
+  "control_hz": 100,
+  "max_depenetration_velocity_m_s": 0.03
+}

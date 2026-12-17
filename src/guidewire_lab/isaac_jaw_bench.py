@@ -41,7 +41,7 @@ def run(app,cfg,assets,out):
         from .robot import build_robot,reset_pose,install_acceleration_compatibility
         restore=install_acceleration_compatibility()
         stage,origin,flattened,meshes,hidden=open_workbench(app,assets,grip_y,out)
-        if cfg.get('separate_display') or not cfg.get('render_enabled',True):
+        if cfg.get('separate_display') or not cfg.get('render_enabled',False):
             from omni.kit.viewport.utility import get_active_viewport
             viewport=get_active_viewport()
             if viewport:viewport.updates_enabled=False
@@ -62,6 +62,9 @@ def run(app,cfg,assets,out):
     if np.linalg.det(basis)<0:basis[:,0]*=-1
     quat=Rotation.from_matrix(basis).as_quat();ma.CreateDiagonalInertiaAttr(Gf.Vec3f(*eig));ma.CreatePrincipalAxesAttr(Gf.Quatf(float(quat[3]),Gf.Vec3f(*quat[:3])))
     api=PhysxSchema.PhysxRigidBodyAPI.Apply(body.GetPrim());api.CreateSleepThresholdAttr(0.)
+    if (cfg.get('contact_1b') or cfg.get('contact_2b')):
+        # Limit overlap correction only. No axis constraint or drive force.
+        api.CreateMaxDepenetrationVelocityAttr(float(cfg['max_depenetration_velocity_m_s']))
     joint=UsdPhysics.Joint.Define(stage,'/IdealBench/Fixture');joint.CreateBody1Rel().SetTargets([body.GetPath()])
     joint_frame=Rotation.from_euler('z',90,degrees=True).as_quat();jq=Gf.Quatf(float(joint_frame[3]),Gf.Vec3f(*joint_frame[:3]))
     joint.CreateLocalRot0Attr(jq);joint.CreateLocalRot1Attr(jq)
@@ -78,6 +81,12 @@ def run(app,cfg,assets,out):
         if cfg.get('operation')=='hand_rotation':
             from .hand_rotation import HandRotation
             hand=HandRotation(stage,cfg,out,visual_paths)
+        elif cfg.get('operation')=='hand_delivery':
+            from .hand_delivery import HandDelivery
+            hand=HandDelivery(stage,cfg,out,visual_paths)
+        elif cfg.get('operation')=='hand_bimanual_rolling':
+            from .hand_bimanual_rolling import HandBimanualRolling
+            hand=HandBimanualRolling(stage,cfg,out,visual_paths)
         elif hand_sequence:
             from .hand_cap_sequence import HandCapSequence
             q=Rotation.from_euler('y',cfg.get('initial_tool_roll_degrees',0.),degrees=True).as_quat()
@@ -104,10 +113,27 @@ def run(app,cfg,assets,out):
             else RigidObjectCollection(RigidObjectCollectionCfg(rigid_objects=driver_objects)))
     sim.reset();driver.update(1/cfg['control_hz'])
     torquer_link_id=driver.body_names.index('Torquer') if hand_sequence else 0
-    if robot is not None:reset_pose(sim,robot,q_init)
+    continuous=bool((cfg.get('contact_1b') or cfg.get('contact_2b')))
+    if continuous:
+        if not (cfg['free_torquer'] and cfg['start_closed'] and physical_jaws
+                and cfg['tactile'] and cfg['tactile_hz']==cfg['control_hz']
+                and hand.collision_enabled and not joint.GetJointEnabledAttr().Get()):
+            raise ValueError('1b requires a free tool, active jaws, continuous collision and tactile recording')
+        # Isaac startup can advance the stage before Newton exists. Set the
+        # initial conditions once and discard only pre-experiment contacts.
+        driver.write_body_link_pose_to_sim(torch.tensor([[[0.,0.,0.,0.,0.,0.,1.]]]))
+        driver.write_body_com_velocity_to_sim(torch.zeros((1,1,6)))
+        driver.update(sim.get_physics_dt())
+        hand.contacts.clear()
+        if continuous and cfg.get("contact_2b"):hand.between.clear()
+        robot.write_joint_state_to_sim(q_init,torch.zeros_like(q_init))
+        robot.set_joint_position_target(q_init)
+        robot.write_data_to_sim()
+        robot.update(sim.get_physics_dt())
+    elif robot is not None:reset_pose(sim,robot,q_init)
     if hand is not None:hand.bind(robot,q_init)
     # Resolve native tensor/wrench allocation before timing interactive frames.
-    for _ in range(5):
+    for _ in range(0 if continuous else 5):
         composer=driver.permanent_wrench_composer;composer.reset()
         composer.add_forces_and_torques_index(forces=torch.zeros((1,1,3)),torques=torch.zeros((1,1,3)),body_ids=[torquer_link_id],is_global=True)
         if robot is not None:
@@ -115,7 +141,7 @@ def run(app,cfg,assets,out):
             robot.write_data_to_sim()
         driver.write_data_to_sim();sim.step(render=False);driver.update(1/cfg['control_hz'])
         if robot is not None:robot.update(1/cfg['control_hz'])
-    if robot is not None and cfg.get('gravity_compensation'):reset_pose(sim,robot,q_init)
+    if not continuous and robot is not None and cfg.get('gravity_compensation'):reset_pose(sim,robot,q_init)
     if hand_sequence:
         # Collision topology changes rebuild the tool articulation. Complete
         # that initialization before the experiment clock and wire creation.
@@ -194,8 +220,9 @@ def run(app,cfg,assets,out):
                 bore_poses,bore_extents=bore_proxy_poses(initial_tool,source['body_bore_radius_m'])
                 for j,bore_pose in enumerate(bore_poses):
                     infos.append(dict(name=f'TorquerBore{j}',body_id=physical_count+j,path='/IdealBench/Torquer',
-                        box_half_extents_m=bore_extents,pose=bore_pose,contact_mu=0.,
-                        contact_stiffness_N_m=400.,contact_damping_N_s_m=.02,contact_gap_m=.000005))
+                        box_half_extents_m=bore_extents,pose=bore_pose,contact_mu=float(cfg.get('bore_wire_mu',.05)),
+                        contact_stiffness_N_m=float(cfg.get('bore_contact_stiffness_N_m',3000.)),
+                        contact_damping_N_s_m=float(cfg.get('bore_contact_damping_N_s_m',.08)),contact_gap_m=.000005))
                 physical_count+=len(bore_poses)
                 if hand_sequence and cfg.get('cap_bore_enabled',False):
                     cap_w=hand.cap.pose
@@ -254,7 +281,7 @@ def run(app,cfg,assets,out):
     def pose():
         p=driver.data.body_link_pose_w.torch[0,torquer_link_id].cpu().numpy().astype(float)
         return np.r_[frame.inv().apply(p[:3]),(frame.inv()*Rotation.from_quat(p[3:])*frame).as_quat()]
-    if workbench and cfg.get('render_enabled',True) and not cfg.get('separate_display'):
+    if workbench and cfg.get('render_enabled',False) and not cfg.get('separate_display'):
         view=WorkbenchView(app,sim,stage,origin,cfg,out);view.warm(wire_q,r.wire['h'],frame)
         if cfg.get('render_diagnostics'):view.start_diagnostics()
     sensor=None;tactile_history=[];tactile_hits=[];tactile_times=[];tactile_peak_hits=np.zeros(10,int);tactile_counts=np.zeros(10,int)
@@ -262,16 +289,23 @@ def run(app,cfg,assets,out):
         from .tactile.gpu import GpuTactile
         sensor=GpuTactile.from_assets(assets,robot,wire)
         sensor.update(robot.data.body_link_pose_w.torch[0].cpu().numpy(),r.a.body_q);sensor.readback()
-    if cfg.get('separate_display') and cfg.get('render_enabled',True):
+    if cfg.get('separate_display') and cfg.get('render_enabled',False):
         from .native_jaw_transport import LiveDisplay
         display=LiveDisplay(stage,robot,cfg,assets,out,grip_y,robot.data.body_link_pose_w.torch[0].cpu().numpy(),
                             driver.data.body_link_pose_w.torch[0,torquer_link_id].cpu().numpy(),wire_q,frame)
-    if hand_sequence:
+    if hand is not None and not (out/'display_metadata.json').exists():
         candidates={p.GetName():str(p.GetPath()) for p in stage.Traverse() if p.HasAPI(UsdPhysics.RigidBodyAPI) and str(p.GetPath()).startswith('/marvin')}
         metadata=dict(config=cfg,assets={k:str(v) for k,v in assets.items()},robot_paths=[candidates[n] for n in robot.body_names],
-            rod_bodies=len(wire_q),grip_y_m=grip_y,frame_xyzw=frame.as_quat().tolist(),output=str(out),independent_cap=True)
+            rod_bodies=len(wire_q),grip_y_m=grip_y,frame_xyzw=frame.as_quat().tolist(),output=str(out),independent_cap=bool(hand_sequence))
         (out/'display_metadata.json').write_text(json.dumps(metadata,indent=2))
     previous=pose();driver_feed_reference=float(previous[2]);feedback=np.zeros(6);trace=[];times=[];phase_times={k:[] for k in ('host','physx','wire','tactile','scene_update','render')};bound=None;peak_position=0.;peak_angle=0.;peak_force=0.;release_force=0.;states=[]
+    if continuous:
+        if np.linalg.norm(previous[:3])>1.e-6 or abs(previous[6])<.999999:
+            raise RuntimeError('Initial torquer pose mismatch')
+        (out/'initial_contact_state.json').write_text(json.dumps(dict(
+            tool_pose=previous.tolist(),pending_contacts=len(hand.contacts),
+            fixture_enabled=bool(joint.GetJointEnabledAttr().Get()),
+            collision_enabled=hand.collision_enabled,dt=sim.get_physics_dt()),indent=2))
     feed_reference_tip=None;feed_reference_marker=None;release_reference_tip=None
     robot_drift=0.;robot_speed=0.;robot_finite=True;wall=time.perf_counter();paced=cfg.get('pace_realtime',False);sleep_time=0.;render_times=[];lateness=[]
     def smooth(x):x=float(np.clip(x,0,1));return x**3*(10-15*x+6*x*x)
@@ -282,7 +316,7 @@ def run(app,cfg,assets,out):
     # The ideal/one-node compliant clamps remain available only as historical
     # reference modes. This path uses four Newton collision pads and no wire latch.
     compliant_clamp=False
-    sequence=cfg.get('delivery_sequence',{})
+    sequence=cfg.get('delivery_sequence') or dict(tighten_angle_rad=cfg.get('jaw_tighten_angle_rad',-6.09290316166749),tighten_end_s=cfg.get('jaw_tighten_end_s',0.5))
     target_feed=float(sequence.get('advance_m',0.1))
     screw_angle=float(sequence.get('unscrew_angle_rad',-1.5707963267948966))
     bound_reference=None
@@ -457,7 +491,7 @@ def run(app,cfg,assets,out):
         tactile_start=time.perf_counter()
         if sensor is not None and n%max(1,round(cfg['control_hz']/cfg.get('tactile_hz',60)))==0:
             tactile_counts,_=sensor.update(body_poses[:len(robot.body_names)] if body_poses is not None else None,r.a.body_q);tactile_peak_hits=np.maximum(tactile_peak_hits,tactile_counts)
-            if n%cfg['control_hz']==0:
+            if continuous or n%cfg['control_hz']==0:
                 sample=sensor.readback();tactile_history.append(sample['distance_along_normal_m']);tactile_hits.append(sample['hit_mask']);tactile_times.append(t)
         tactile_time=time.perf_counter()-tactile_start
         linear_speed=(current[2]-previous[2])*cfg['control_hz']
@@ -503,9 +537,18 @@ def run(app,cfg,assets,out):
             wire_retract_phase_motion_m=(float(q[-1,2]/1000.)-release_reference_tip) if release_reference_tip is not None else None,
             finite=bool(np.isfinite(q).all() and np.isfinite(v).all()),frame_wall_s=time.perf_counter()-start,
             rod_momentum_balance=wire.balance_diagnostic)
+        if continuous:
+            if n<8 or n%25==0:
+                print('AUDIT',n,round(jaw_axis_radial_error_m*1000,4),round(jaw_contact_normal_N,4),np.round(current[:3]*1000,2),tactile_counts,flush=True)
         row['frame_stage_wall_s']=dict(physx=after_physx-before_physx,wire=after_wire-after_physx,
             scene_update=scene_time,render=render_time,tactile=tactile_time)
         if hand is not None:row.update(hand.observe(t,current,q,wire))
+        if continuous:
+            row['phase']=row['hand_phase']
+            if not hand.collision_enabled or not all(UsdPhysics.CollisionAPI(stage.GetPrimAtPath(path)).GetCollisionEnabledAttr().Get() for path in hand.visual_paths):
+                raise RuntimeError('Tool contact disabled during 1b')
+            if joint.GetJointEnabledAttr().Get():
+                raise RuntimeError('Fixture re-enabled during 1b')
         if hand_sequence and n%30==0:
             (out/'hand_sequence_latest.json').write_text(json.dumps(row,indent=2))
         if cfg.get('unrestricted_demo') and n%cfg['control_hz']==0:
@@ -629,7 +672,7 @@ def run(app,cfg,assets,out):
         frame_p95_s=float(np.percentile(times,95)),frame_max_s=max(times),stages_mean_s={k:float(np.mean(v)) for k,v in phase_times.items()},
         meets_average_realtime=compute_time<=t,frames_within_budget=sum(x<=1/cfg['control_hz'] for x in times),frames=len(times),startup_and_compilation_excluded=True,
         rendered_frames=len(render_times),rendered_fps=len(render_times)/elapsed,render_mean_s=float(np.mean(render_times)) if render_times else 0.,
-        includes_host_exchange=True,includes_rendering=workbench and cfg.get('render_enabled',True),includes_environment=workbench,includes_tactile=sensor is not None,
+        includes_host_exchange=True,includes_rendering=workbench and cfg.get('render_enabled',False),includes_environment=workbench,includes_tactile=sensor is not None,
         includes_newton_environment_contacts=bool(cfg.get('environment_contacts')),robot_dofs=len(robot.joint_names) if robot else 0)
     if display_report:performance.update(render_work_in_separate_process=True,rendered_frames=display_report['display_frames'],rendered_fps=display_report['display_fps'],render_mean_s=display_report['render_work_mean_s'])
     (out/'trace.json').write_text(json.dumps(trace,indent=2));(out/'performance.json').write_text(json.dumps(performance,indent=2));(out/'clamp_events.json').write_text(json.dumps(wire.events,indent=2))

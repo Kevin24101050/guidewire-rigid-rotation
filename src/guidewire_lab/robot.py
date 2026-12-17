@@ -51,6 +51,23 @@ def build_robot(stage,cfg):
         stiffness={d['joint']:d['stiffness_si'] for d in drives},
         damping={d['joint']:d['damping_si'] for d in drives},
         effort_limit_sim={d['joint']:d['usd']['maxForce'] for d in drives})}
+    if cfg.get('contact_2b'):
+        internal=stage.GetPrimAtPath('/RobotInternalFilter')
+        if internal:
+            internal.GetRelationship('physics:filteredGroups').SetTargets([])
+            internal.GetRelationship('collection:colliders:includes').SetTargets([])
+        # Filter only intra-hand/intra-arm URDF knuckle overlap; keep Left <-> Right collision 100% enabled!
+        torso = UsdPhysics.CollisionGroup.Define(stage, '/TorsoFilter')
+        torso.GetCollidersCollectionAPI().CreateIncludesRel().SetTargets(['/marvin/Geometry/base_link'])
+        torso.GetCollidersCollectionAPI().CreateExcludesRel().SetTargets(['/marvin/Geometry/base_link/Base_R', '/marvin/Geometry/base_link/Base_L'])
+        torso.CreateFilteredGroupsRel().SetTargets(['/TorsoFilter', '/RightInternalFilter', '/LeftInternalFilter'])
+        for grp_path, includes in (
+            ('/RightInternalFilter', ['/marvin/Geometry/base_link/Base_R', '/marvin/wujihand']),
+            ('/LeftInternalFilter', ['/marvin/Geometry/base_link/Base_L', '/marvin/wujihand_left']),
+        ):
+            grp = UsdPhysics.CollisionGroup.Define(stage, grp_path)
+            grp.GetCollidersCollectionAPI().CreateIncludesRel().SetTargets(includes)
+            grp.CreateFilteredGroupsRel().SetTargets([grp_path, '/TorsoFilter'])
     # Legacy option name: this changes the SCENE, including both robot hands.
     physics=PhysxCfg(solver_type=cfg.get('physx_solver_type',1),solve_articulation_contact_last=cfg.get('solve_tool_contacts_last',False),friction_offset_threshold=cfg.get('friction_offset_threshold_m',.04),friction_correlation_distance=cfg.get('friction_correlation_distance_m',.025))
     sim=SimulationContext(SimulationCfg(device='cpu',dt=1/(cfg['exchange_hz']*cfg.get('physx_substeps',1)),gravity=tuple(cfg['gravity']),physics_prim_path='/physicsScene',create_stage_in_memory=False,render_interval=1,use_fabric=cfg.get('use_fabric',False),physics=physics))
@@ -58,6 +75,10 @@ def build_robot(stage,cfg):
     fixed=sim.physics_manager.fix_articulation_root(stage.GetPrimAtPath('/marvin/Geometry/base_link'),stage)
     art_api=PhysxSchema.PhysxArticulationAPI.Apply(fixed)
     art_api.CreateEnabledSelfCollisionsAttr(bool(cfg.get('robot_self_collisions',False)))
+    if cfg.get('contact_2b'):
+        if not art_api.GetEnabledSelfCollisionsAttr().Get() or (internal and internal.GetRelationship('physics:filteredGroups').GetTargets()):
+            raise RuntimeError('self collision not enabled')
+        print('SELF_COLLISION enabled; robot-wide filter removed',flush=True)
     for kind in ('position','velocity'):
         count=cfg.get(f'robot_{kind}_iterations')
         if count is not None:

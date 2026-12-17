@@ -33,7 +33,7 @@ def validate_config(cfg):
     if type(iterations) is not int or iterations < 1:
         raise ValueError('solver_iterations must be a positive integer')
     duration = _number(cfg, 'duration_s', positive=True)
-    scale = _number(cfg, 'motion_time_scale', positive=True)
+    scale = _number(cfg, 'motion_time_scale', positive=True) if 'motion_time_scale' in cfg else 1.0
     mu = _number(cfg, 'jaw_wire_mu')
     if mu < 0:
         raise ValueError('jaw_wire_mu must be nonnegative')
@@ -49,6 +49,11 @@ def validate_config(cfg):
         raise ValueError('jaw_static_friction must be boolean')
     if cfg.get('jaw_static_friction') and (cfg.get('wire_backend')!='chain' or cfg.get('rigid_contact_hard') or cfg.get('wire_solver_mode')=='compliant'):
         raise ValueError('Static jaw friction requires the chain backend and soft normal contacts')
+    if cfg.get('operation') == 'hand_bimanual_rolling' and 'delivery_sequence' not in cfg:
+        if _number(cfg, 'jaw_tighten_angle_rad') >= 0:
+            raise ValueError('jaw_tighten_angle_rad must be negative')
+        _number(cfg, 'jaw_tighten_end_s', positive=True)
+        return
     seq = cfg.get('delivery_sequence')
     if not isinstance(seq, dict):
         raise ValueError('delivery_sequence must be an object')

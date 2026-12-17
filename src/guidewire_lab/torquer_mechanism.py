@@ -71,10 +71,10 @@ def box_contact_mesh(newton, *, half_extents_m=(.00035,.00025,.00075),device='cu
     return mesh
 
 
-def bore_proxy_poses(tool_pose_world_xyzw, radius_m, sectors=12, z_offset=-.015, half_length=.0195):
-    """Faceted hollow tube; the hole remains open and friction is configured separately."""
+def bore_proxy_poses(tool_pose_world_xyzw, radius_m, sectors=12, z_offset=-.012, half_length=.022, thickness=.0032):
+    """Faceted thick-walled hollow tube matching torquer body/cap outer envelope."""
     tool=np.asarray(tool_pose_world_xyzw,float);rotation=Rotation.from_quat(tool[3:])
-    thickness=.0005;poses=[]
+    thickness=float(thickness);poses=[]
     for j in range(sectors):
         theta=j*2.*math.pi/sectors
         position=tool[:3]+rotation.apply([(radius_m+thickness/2)*math.cos(theta),
